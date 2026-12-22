@@ -991,3 +991,42 @@ button:focus-visible {
   transform: translate(2px, 2px);
   box-shadow: none;
 }
+
+/* ───── 프롬프트 길이 제한 ───── */
+.prompt-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: 0.8rem;
+}
+
+.prompt-counter {
+  margin-left: auto;
+  padding: 0 8px;
+  background: var(--chip);
+  color: #b8f5c8;
+}
+
+.prompt-counter--over {
+  background: var(--danger);
+  color: #fff8e7;
+}
+
+.prompt-error {
+  color: var(--danger-text);
+}
+
+.prompt-error::before {
+  content: '! ';
+  color: var(--danger);
+}
+
+.prompt-textarea--invalid,
+.prompt-textarea--invalid:focus {
+  border-color: var(--danger);
+  box-shadow:
+    inset 3px 3px 0 rgba(42, 31, 23, 0.1),
+    0 0 0 3px var(--danger);
+}
