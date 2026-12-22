@@ -15,6 +15,7 @@
 ### Immutable
 
 - API 키는 `.env`(ANTHROPIC_API_KEY, GOOGLE_API_KEY)에만 둔다. 코드/커밋에 하드코딩 금지. `.env`는 `.gitignore`와 `.worktreeinclude`에 등록되어 있다. 읽기·출력·커밋하지 않는다.
+- 민감 파일(`.env`, `.env.*`, `*credential*`, `*secret*`, `*.pem`, `*.key`, SSH 키, `.npmrc`, `.aws/`, `.ssh/` 등)은 읽기·수정·복사·출력을 모두 금지한다. `.claude/settings.json`의 `permissions.deny`가 이를 강제한다. 거부되면 다른 도구·스크립트·서브에이전트로 우회하지 말고 사용자에게 알린다. 환경변수 덤프(`printenv`, `env`, `Get-ChildItem Env:`)도 금지한다. 규칙을 바꿀 때는 `permissions.deny`와 이 문서를 함께 수정한다.
 - 서버가 `.env` 키의 값을 클라이언트로 내려보내지 않는다. `/api/config`는 존재 여부(boolean)만 반환한다 (`server/index.ts:149-153`). 이 형태를 유지한다.
 
 ### Do's & Don'ts
@@ -35,6 +36,12 @@
 - Test Boundary: 테스트가 있는 곳은 `server/generator.ts`, `server/fallback.ts`, `src/components/PromptInput.tsx`뿐이다. `server/index.ts`(라우트/외부 API 호출), `App.tsx`, `useComponentGenerator.ts`, `LivePreview.tsx`는 테스트가 없다. 이 영역을 수정하면 수동 확인 또는 테스트 추가가 필요하다.
 - Security Boundary: Google 호출은 API 키를 URL 쿼리(`?key=`)로 보낸다 (`server/index.ts:99`). 이 URL이나 fetch 에러 객체를 로그/응답에 그대로 노출하지 않는다.
 - Security Boundary: CORS가 `*`로 열려 있다 (`server/index.ts:52`). 로컬 개발 전용 가정이며, 배포 시 제한이 선행되어야 한다. 이 상태에서 키를 반환하는 엔드포인트를 추가하지 않는다.
+
+### Review Gate
+
+- 코드를 생성·수정하는 작업을 끝내면 사용자에게 완료를 보고하기 전에 `evaluator` 서브 에이전트(`.claude/agents/evaluator.md`)를 호출한다. 프롬프트에 변경한 파일 경로 목록과 작업 요구사항을 넘긴다.
+- `evaluator`는 읽기 전용이며 코드를 틀렸다고 가정하고 평가한다. 판정이 `불합격`이면 지적을 검토해 타당한 것을 고치고 다시 호출한다. 타당하지 않다고 판단한 지적은 근거와 함께 사용자에게 알린다.
+- 문서·설정·문구만 바꾼 변경처럼 코드 로직이 없는 작업은 생략할 수 있다.
 
 ## Project Context
 
