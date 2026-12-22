@@ -1090,3 +1090,41 @@ button:focus-visible {
   transform: translate(2px, 2px);
   box-shadow: none;
 }
+
+/* ───── 스트리밍 카드 ───── */
+.component-card--streaming .code-block {
+  max-height: 460px;
+  overflow-y: auto;
+}
+
+.streaming-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--orange-deep);
+  font-weight: 700;
+}
+
+.streaming-dot {
+  width: 10px;
+  height: 10px;
+  border: var(--bw) solid var(--line);
+  background: var(--orange);
+  animation: streaming-blink 1s steps(2) infinite;
+}
+
+@keyframes streaming-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.tab:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.tab:disabled:hover {
+  background: var(--tab-idle);
+  color: var(--ink-soft);
+}

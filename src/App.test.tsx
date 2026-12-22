@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
 import { STORAGE_KEYS } from './utils/storageKeys';
+import { ndjsonResponse } from './test/streamResponse';
 
 function mockFetch() {
   vi.stubGlobal(
@@ -11,7 +12,7 @@ function mockFetch() {
       if (url === '/api/config') {
         return { ok: true, json: async () => ({ envKeys: { anthropic: false, google: false } }) };
       }
-      return { ok: true, json: async () => ({ code: 'render(<div>결과</div>)' }) };
+      return ndjsonResponse([{ type: 'done', code: 'render(<div>결과</div>)' }]);
     }),
   );
 }

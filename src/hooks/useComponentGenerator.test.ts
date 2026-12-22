@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { useComponentGenerator } from './useComponentGenerator';
 import { STORAGE_KEYS } from '../utils/storageKeys';
+import { ndjsonResponse } from '../test/streamResponse';
 
 const stored = (id: string) => ({
   id,
@@ -24,7 +25,7 @@ describe('useComponentGenerator 영속성', () => {
   it('생성에 성공하면 새 컴포넌트가 localStorage에 저장된다', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({ ok: true, json: async () => ({ code: 'render(<b />)' }) }),
+      vi.fn().mockImplementation(async () => ndjsonResponse([{ type: 'done', code: 'render(<b />)' }])),
     );
     const { result } = renderHook(() => useComponentGenerator());
     await act(async () => {
