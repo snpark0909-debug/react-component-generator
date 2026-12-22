@@ -17,6 +17,10 @@ Bun 런타임에서 실행되는 AI API 프록시. 프론트(Vite)가 `/api`를 
 - 에러 분류는 `err.message`의 상태 코드 문자열(`'503'`, `'429'`)로 한다 (`index.ts:194,201`). 새 외부 호출은 `Xxx API error: <status>` 형식으로 던져야 이 분기에 걸린다.
 - 모든 응답은 `CORS_HEADERS`를 포함한다. 새 응답을 만들 때 빠뜨리지 않는다 (`index.ts:51-55` 및 각 `Response.json`).
 
+- 스트리밍: `POST /api/generate/stream`은 NDJSON(`delta`/`reset`/`done`/`error`)을 내려보낸다. SSE 파싱·delta 추출·스트림 소비는 `stream.ts`(순수, 테스트 있음)에, 에러 분류는 `errors.ts`에 둔다. 기존 `/api/generate`(비스트리밍)는 유지한다.
+- 스트리밍 경로는 Anthropic도 `max_tokens` 잘림을 에러로 처리한다. 비스트리밍 `callAnthropic`에는 없는 비대칭이므로 바꿀 때 양쪽을 확인한다.
+- 스트리밍 중 Google 모델 폴백이 일어나면 `reset` 이벤트로 클라이언트의 누적 코드를 비운다. 클라이언트가 끊으면 `AbortController`로 upstream 호출을 중단한다.
+
 ## Testing Strategy
 
 - 전체: `bun run test`. 서버만: `bunx vitest run server`.
