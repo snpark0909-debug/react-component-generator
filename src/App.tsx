@@ -2,6 +2,9 @@ import { useState, useEffect } from 'react';
 import { PromptInput } from './components/PromptInput';
 import { ComponentCard } from './components/ComponentCard';
 import { useComponentGenerator } from './hooks/useComponentGenerator';
+import { usePersistentState } from './hooks/usePersistentState';
+import { addToHistory } from './utils/promptHistory';
+import { STORAGE_KEYS } from './utils/storageKeys';
 import type { Provider } from './types';
 import './App.css';
 
@@ -20,11 +23,35 @@ function getInitialTheme(): Theme {
   }
 }
 
+type ApiKeys = Record<Provider, string>;
+
+const isProvider = (value: unknown): value is Provider =>
+  typeof value === 'string' && value in PROVIDER_CONFIG;
+
+const isStringArray = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((item) => typeof item === 'string');
+
+const isApiKeys = (value: unknown): value is ApiKeys =>
+  typeof value === 'object' &&
+  value !== null &&
+  Object.keys(PROVIDER_CONFIG).every((key) => typeof (value as Record<string, unknown>)[key] === 'string');
+
 function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
-  const [apiKey, setApiKey] = useState('');
+  const [apiKeys, setApiKeys] = usePersistentState<ApiKeys>(
+    STORAGE_KEYS.apiKeys,
+    { anthropic: '', google: '' },
+    isApiKeys,
+  );
+  const [provider, setProvider] = usePersistentState<Provider>(STORAGE_KEYS.provider, 'google', isProvider);
+  const [promptHistory, setPromptHistory] = usePersistentState<string[]>(
+    STORAGE_KEYS.promptHistory,
+    [],
+    isStringArray,
+  );
   const [showKey, setShowKey] = useState(false);
-  const [provider, setProvider] = useState<Provider>('google');
+  const apiKey = apiKeys[provider];
+  const setApiKey = (value: string) => setApiKeys((prev) => ({ ...prev, [provider]: value }));
   const [envKeys, setEnvKeys] = useState<Record<Provider, boolean>>({
     anthropic: false,
     google: false,
@@ -55,12 +82,12 @@ function App() {
       alert(`${PROVIDER_CONFIG[provider].label} API 키를 입력하거나 .env에 설정해주세요.`);
       return;
     }
+    setPromptHistory((prev) => addToHistory(prev, prompt));
     generate(prompt, apiKey || undefined, provider);
   };
 
   const handleProviderChange = (newProvider: Provider) => {
     setProvider(newProvider);
-    setApiKey('');
   };
 
   const activeProvider = PROVIDER_CONFIG[provider].label;
@@ -96,7 +123,12 @@ function App() {
 
       <main className="workspace">
         <section className="composer-panel" aria-label="컴포넌트 생성">
-          <PromptInput onGenerate={handleGenerate} isLoading={isLoading} />
+          <PromptInput
+            onGenerate={handleGenerate}
+            isLoading={isLoading}
+            history={promptHistory}
+            onClearHistory={() => setPromptHistory([])}
+          />
         </section>
 
         <aside className="settings-panel" aria-label="실행 설정">

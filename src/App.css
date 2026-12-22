@@ -1030,3 +1030,63 @@ button:focus-visible {
     inset 3px 3px 0 rgba(42, 31, 23, 0.1),
     0 0 0 3px var(--danger);
 }
+
+/* ───── 최근 프롬프트 ───── */
+.prompt-history {
+  margin-top: 22px;
+}
+
+.prompt-history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.prompt-history .examples-label::before {
+  content: '◷ ';
+}
+
+.btn-clear-history {
+  padding: 0 8px;
+  background: transparent;
+  border: var(--bw) solid var(--line);
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: 0.74rem;
+}
+
+.btn-clear-history:hover {
+  background: var(--pink);
+  color: var(--on-accent);
+}
+
+.prompt-history-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.history-chip {
+  max-width: 100%;
+  padding: 4px 10px;
+  overflow: hidden;
+  background: var(--surface);
+  border: var(--bw) solid var(--line);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-chip:hover {
+  background: var(--mustard);
+  color: var(--on-accent);
+}
+
+.history-chip:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
