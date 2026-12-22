@@ -1,0 +1,76 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --paper: #f3e9d2;
+  --ink: #2a1f17;
+  --dot: rgba(42, 31, 23, 0.16);
+  --scan: rgba(42, 31, 23, 0.025);
+  --font-pixel: 'Galmuri11', 'Galmuri9', 'DungGeunMo', 'Courier New', ui-monospace, monospace;
+  --font-mono: 'Galmuri Mono', 'Galmuri11', Consolas, 'Courier New', monospace;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+  background-color: var(--paper);
+  /* 도트 패턴 + 은은한 스캔라인 */
+  background-image:
+    radial-gradient(var(--dot) 1px, transparent 1.4px),
+    repeating-linear-gradient(0deg, var(--scan) 0 1px, transparent 1px 3px);
+  background-size: 16px 16px, 100% 3px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: #ff6b35;
+  color: #fff8e7;
+}
+
+::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+::-webkit-scrollbar-track {
+  background: #e4d6b5;
+  border-left: 2px solid var(--ink);
+}
+::-webkit-scrollbar-thumb {
+  background: #ff6b35;
+  border: 2px solid var(--ink);
+}
+
+:root[data-theme='dark'] {
+  --paper: #17110d;
+  --ink: #f3e9d2;
+  --dot: rgba(243, 233, 210, 0.09);
+  --scan: rgba(0, 0, 0, 0.18);
+}
+
+:root[data-theme='dark'] ::-webkit-scrollbar-track {
+  background: #0f0b08;
+  border-left-color: #d9c9a3;
+}
+
+:root[data-theme='dark'] ::-webkit-scrollbar-thumb {
+  border-color: #d9c9a3;
+}
