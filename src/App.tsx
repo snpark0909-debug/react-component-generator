@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { PromptInput } from './components/PromptInput';
 import { ComponentCard } from './components/ComponentCard';
+import { StreamingCard } from './components/StreamingCard';
 import { useComponentGenerator } from './hooks/useComponentGenerator';
 import { usePersistentState } from './hooks/usePersistentState';
 import { addToHistory } from './utils/promptHistory';
@@ -56,8 +57,16 @@ function App() {
     anthropic: false,
     google: false,
   });
-  const { components, isLoading, error, generate, removeComponent, clearAll } =
-    useComponentGenerator();
+  const {
+    components,
+    isLoading,
+    error,
+    streamingCode,
+    pendingPrompt,
+    generate,
+    removeComponent,
+    clearAll,
+  } = useComponentGenerator();
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -188,15 +197,17 @@ function App() {
       )}
 
       <section className="results-section">
-        {components.length > 0 && (
+        {(components.length > 0 || isLoading) && (
           <div className="results-header">
             <div>
               <span className="panel-kicker">Generated</span>
               <h2>생성된 컴포넌트</h2>
             </div>
-            <button className="btn-clear" onClick={clearAll}>
-              전체 삭제
-            </button>
+            {components.length > 0 && (
+              <button className="btn-clear" onClick={clearAll}>
+                전체 삭제
+              </button>
+            )}
           </div>
         )}
 
@@ -220,14 +231,10 @@ function App() {
           </div>
         )}
 
-        {isLoading && (
-          <div className="loading-card">
-            <div className="loading-pulse" />
-            <p>컴포넌트를 생성하고 있습니다...</p>
-          </div>
-        )}
-
         <div className="results-grid">
+          {isLoading && pendingPrompt !== null && (
+            <StreamingCard prompt={pendingPrompt} code={streamingCode} />
+          )}
           {components.map((component) => (
             <ComponentCard
               key={component.id}
